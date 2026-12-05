@@ -21,6 +21,7 @@ typedef struct {
     bool  start;        // start pressed since the last poll
     bool  rezero;       // 'c' pressed since the last poll
     bool  test_sound;   // 't' pressed since the last poll
+    bool  test_ouch;    // 'o' pressed since the last poll
     bool  keyboard;     // steer from keys/auto-weave instead of the board
     bool  weave;        // auto-weave on
     fix15 key_steer;    // -1..+1 from a/d/s

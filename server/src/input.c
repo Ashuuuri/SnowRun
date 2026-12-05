@@ -10,6 +10,7 @@ void input_poll(input_state_t *st) {
     st->start = false;
     st->rezero = false;
     st->test_sound = false;
+    st->test_ouch = false;
     int c;
     while ((c = getchar_timeout_us(0)) != PICO_ERROR_TIMEOUT) {
         switch (c) {
@@ -43,6 +44,9 @@ void input_poll(input_state_t *st) {
             break;
         case 't': case 'T':
             st->test_sound = true;
+            break;
+        case 'o': case 'O':
+            st->test_ouch = true;
             break;
         default:
             break;   // ignore Enter, newlines, and anything else

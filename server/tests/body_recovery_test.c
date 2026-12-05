@@ -13,7 +13,7 @@ static int sample(squat_t *s, float acceleration, int n) {
 
 int main(void) {
     squat_t s; squat_init(&s); sample(&s, 0, 100); squat_start(&s);
-    // About 12 cm down and back up is not enough.
+    // About 9 cm down and back up is not enough.
     assert(!sample(&s, -0.5f, 50)); assert(!sample(&s, 0.5f, 50));
     assert(!s.down); assert(!sample(&s, 0.5f, 50)); assert(!sample(&s, -0.5f, 50));
     assert(s.active);

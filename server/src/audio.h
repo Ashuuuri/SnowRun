@@ -7,6 +7,7 @@
 //   gate chime   two quick rising notes
 //   miss         falling tone plus a noise burst
 //   start / end  three-note jingles
+//   ouch         a recorded voice saying "Ouch!" (ouch_sample.h)
 #ifndef SKISIM_AUDIO_H
 #define SKISIM_AUDIO_H
 
@@ -18,6 +19,7 @@ typedef enum {
     SFX_MISS,
     SFX_EDGE,
     SFX_END,
+    SFX_OUCH,          // not a note list: the recorded voice
 } sfx_t;
 
 // Call ON CORE 1 (render_core1_entry does this). Sets up SPI and the timer.

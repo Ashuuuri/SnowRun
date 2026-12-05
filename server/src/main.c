@@ -51,7 +51,7 @@ static void play_events(uint32_t ev) {
     if (ev & GAME_EV_MISS)  audio_play(SFX_MISS);
     if (ev & GAME_EV_GATE)  audio_play(SFX_GATE);
     if (ev & GAME_EV_EDGE)  audio_play(SFX_EDGE);
-    if (ev & GAME_EV_CRASH) audio_play(SFX_MISS);
+    if (ev & GAME_EV_CRASH) audio_play(SFX_OUCH);   // hit an obstacle
 }
 
 static void report_unit(uint8_t unit_id, sensor_stats_t *prev) {
@@ -93,7 +93,7 @@ int main(void) {
     multicore_launch_core1(render_core1_entry);
     printf("[server] VGA and audio started on core 1\n");
     printf("[server] test keys: g start, a/d steer, s straight, w auto-weave, "
-           "k keys/board, c re-zero, t sound test\n");
+           "k keys/board, c re-zero, t sound test, o ouch\n");
 
     if (net_ap_init() != 0 || sensor_source_init() != 0 || !body_link_init()) {
         while (true) {
@@ -153,10 +153,12 @@ int main(void) {
             float angle = fix2float15(s.angle);
 
             // "level": taken when the board first connects, on 'c', and
-            // slowly followed while the player stands in the menu
+            // slowly followed while the player stands roughly level in the
+            // menu. A bigger lean is left alone: that is the player starting.
             const game_view_t *gv = game_view();
             if (live && (!was_live || in.rezero)) zero_deg = angle;
-            if (live && gv->state == GS_MENU) {
+            if (live && gv->state == GS_MENU &&
+                fabsf(angle - zero_deg) < SKI_ZERO_TRACK_BAND) {
                 zero_deg += SKI_ZERO_TRACK_ALPHA * (angle - zero_deg);
             }
             was_live = live;
@@ -176,6 +178,10 @@ int main(void) {
             if ((ev & GAME_EV_CRASH) && !body_link_start())
                 printf("[body] could not start recovery task; still waiting\n");
             play_events(ev);
+            if (in.test_ouch) {
+                audio_play(SFX_OUCH);
+                printf("[audio] ouch\n");
+            }
             if (in.test_sound) {
                 audio_play(SFX_GATE);
                 printf("[audio] test chime on DAC channel A (CS GP%d, SCK GP%d, SDI GP%d)\n",

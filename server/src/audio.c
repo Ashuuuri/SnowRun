@@ -12,6 +12,7 @@
 #include "hardware/sync.h"
 
 #include "config.h"
+#include "ouch_sample.h"
 
 #define FS            SKI_AUDIO_RATE_HZ
 #define PERIOD_US     (1000000 / FS)
@@ -59,6 +60,11 @@ static int32_t  phase_step;              // per-sample change for glides
 static uint32_t noise_left, noise_len;
 static uint16_t lfsr = 0xACE1u;
 static int32_t  hiss_lp, hiss_level;
+// "Ouch!" recording: position in 16.16 fixed point, stepped at
+// OUCH_RATE_HZ / FS per output sample, linearly interpolated
+#define OUCH_STEP ((uint32_t)(((uint64_t)OUCH_RATE_HZ << 16) / FS))
+#define OUCH_END  ((uint32_t)(OUCH_LEN - 1) << 16)
+static uint32_t ouch_pos = OUCH_END;
 
 static uint32_t hz_to_inc(uint32_t hz) {
     return (uint32_t)(((uint64_t)hz << 32) / FS);
@@ -89,7 +95,10 @@ static void audio_isr(void) {
     int32_t req = pending_sfx;
     if (req >= 0) {
         pending_sfx = -1;
-        if ((uint32_t)req < N_SFX) {
+        if (req == SFX_OUCH) {
+            cur = NULL;                     // the voice replaces any note effect
+            ouch_pos = 0;
+        } else if ((uint32_t)req < N_SFX) {
             cur = &SFX_DEFS[req];
             note_idx = 0;
             load_note();
@@ -118,6 +127,14 @@ static void audio_isr(void) {
             if (++note_idx < cur->n) load_note();
             else cur = NULL;
         }
+    }
+
+    if (ouch_pos < OUCH_END) {
+        uint32_t i = ouch_pos >> 16, fr = ouch_pos & 0xFFFFu;
+        int32_t a = OUCH_PCM[i], b = OUCH_PCM[i + 1];
+        int32_t s = a + (((b - a) * (int32_t)fr) >> 16);    // -127..127
+        out += s * 15;                                       // about -1900..1900
+        ouch_pos += OUCH_STEP;
     }
 
     // carve hiss: low-passed noise; loudness glides towards the target

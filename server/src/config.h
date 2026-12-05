@@ -30,7 +30,9 @@
 #define SKI_STEER_FULL_DEG   10.0f   // tilt that gives full steer (spec: about +-10 deg)
 #define SKI_STEER_DEADZONE   0.5f    // degrees around level that count as straight
 #define SKI_STEER_INVERT     0       // 1 if leaning right steers left on your board
-#define SKI_ZERO_TRACK_ALPHA 0.02f   // how fast "level" follows the board in the menu
+#define SKI_ZERO_TRACK_ALPHA 0.005f  // how fast "level" follows the board in the menu (~3 s)
+#define SKI_ZERO_TRACK_BAND  3.0f    // ... only while within this many degrees of level, so a
+                                     // deliberate lean (to start a run) is not cancelled out
 
 // ---------------------------------------------------------------------------
 // Game

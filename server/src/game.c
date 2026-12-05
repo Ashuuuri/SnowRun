@@ -33,25 +33,26 @@
 #define MU_G             float2fix15(0.06f * 9.81f * 0.90631f) // snow friction: mu * g * cos(25 deg)
 #define DRAG             float2fix15(0.008f)  // air drag per (m/s)^2: top speed about 80 km/h
 #define EDGE_DRAG        float2fix15(0.25f)   // extra slowing per m/s when on a hard edge
-#define TURN_RADIUS      float2fix15(7.0f)    // metres, at full edge
-#define V_PIVOT          float2fix15(2.5f)    // lets the board pivot from a standstill
-#define RATE_SMOOTH      float2fix15(0.15f)   // how quickly the turn rate follows the edge
+#define TURN_RADIUS      float2fix15(4.5f)    // metres, at full edge
+#define V_PIVOT          float2fix15(3.5f)    // adds to the speed in the carve rate
+#define PIVOT_DPS        float2fix15(120.0f)  // turn rate at full edge when slow or stuck
+#define RATE_SMOOTH      float2fix15(0.25f)   // how quickly the turn rate follows the edge
 #define HEADING_START    (-int2fix15(90))     // in the menu: board across the slope (nose left)
 #define HEADING_RUN      (-int2fix15(15))     // a run starts nose almost downhill, so it gets going
-#define HEADING_MAX      int2fix15(110)       // a little past across = brake uphill
+#define HEADING_MAX      int2fix15(65)        // never fully across the slope, so a run never stalls
 #define RAD2DEG          float2fix15(57.2958f)
-#define GRIP_FLAT        float2fix15(1.5f)    // 1/s: how fast travel follows the nose on a flat board (skid)
+#define GRIP_FLAT        float2fix15(2.5f)    // 1/s: how fast travel follows the nose on a flat board (skid)
 #define GRIP_EDGE        float2fix15(9.0f)    // extra 1/s on a full edge (clean carve)
 #define SKID_DRAG        float2fix15(1.2f)    // slowing per m/s for a fully sideways board
-#define RUN_HALF_M       int2fix15(12)        // half-width of the run in metres
+#define RUN_HALF_M       int2fix15(22)        // half-width of the run in metres
 
-#define GATE_HALF_START  float2fix15(0.30f)
-#define GATE_HALF_MIN    float2fix15(0.18f)
-#define GATE_HALF_STEP   float2fix15(0.006f)  // gates narrow a little each time
+#define GATE_HALF_START  float2fix15(0.24f)
+#define GATE_HALF_MIN    float2fix15(0.15f)
+#define GATE_HALF_STEP   float2fix15(0.0033f)  // gates narrow a little each time
 #define GATE_X_MAX       float2fix15(0.65f)
-#define GATE_X_JUMP      float2fix15(0.60f)   // max sideways step between gates
+#define GATE_X_JUMP      float2fix15(0.33f)   // max sideways step between gates
 
-#define START_LEAN       float2fix15(0.6f)    // lean right this far ...
+#define START_LEAN       float2fix15(0.6f)    // lean forward (toe side) this far ...
 #define START_HOLD_MS    1000                 // ... for this long to start
 
 #define SCORE_GATE       10
@@ -59,12 +60,13 @@
 #define SCORE_CRASH      10
 
 // Obstacles: OBSTACLES_PER_GAP between each pair of gates, off the line from gate to gate
-#define ROCK_HALF        float2fix15(0.11f)   // half-width of a rock, in run half-widths
-#define RIDER_HALF       float2fix15(0.05f)   // half-width of the rider's board footprint
+#define ROCK_HALF        float2fix15(0.060f)   // half-width of a rock, in run half-widths
+#define RIDER_HALF       float2fix15(0.028f)   // half-width of the rider's board footprint
 #define CRASH_MS         GAME_CRASH_MS        // time down after a crash
-#define OBSTACLES_PER_GAP 3                   // between each pair of gates
-#define OBST_OFF_MIN     float2fix15(0.28f)   // sideways distance from the gate-to-gate line ...
-#define OBST_OFF_SPREAD  float2fix15(0.12f)   // ... plus up to twice this, at random
+#define OBSTACLE_PCT     75                   // chance that each slot gets one
+#define OBSTACLES_PER_GAP 2                   // between each pair of gates
+#define OBST_OFF_MIN     float2fix15(0.15f)   // sideways distance from the gate-to-gate line ...
+#define OBST_OFF_SPREAD  float2fix15(0.065f)   // ... plus up to twice this, at random
 #define OBST_X_MAX       float2fix15(0.88f)   // keep obstacles on the run
 
 static game_view_t g;
@@ -133,6 +135,7 @@ static void spawn_gate(fix15 z) {
     // clear way through
     if (gates_spawned > 0) {
         for (int i = 1; i <= OBSTACLES_PER_GAP; i++) {
+            if (rand32() % 100u >= OBSTACLE_PCT) continue;
             fix15 t = (fix15)((int2fix15(1) * i) / (OBSTACLES_PER_GAP + 1));      // 0..1 along the gap
             fix15 line = last_gate_x + multfix15(x - last_gate_x, t);
             fix15 off = OBST_OFF_MIN + multfix15(rand_unit() + int2fix15(1), OBST_OFF_SPREAD);
@@ -295,7 +298,7 @@ uint32_t game_update(fix15 steer, bool start, uint32_t dt_ms) {
 
     switch (g.state) {
     case GS_MENU:
-        // ease the skier back to the middle; lean right and hold to start
+        // ease the skier back to the middle; lean forward and hold to start
         g.skier_x -= multfix15(g.skier_x, float2fix15(0.1f));
         g.heading = HEADING_START;
         g.course = HEADING_START;
@@ -328,7 +331,11 @@ uint32_t game_update(fix15 steer, bool start, uint32_t dt_ms) {
         }
 
         // --- turning: the edge sets a turn rate that grows with speed ---------
+        // At low speed (stuck, or just after a crash) the rider pivots the
+        // board at a fixed rate instead, so getting going again is quick.
         fix15 omega = divfix(multfix15(multfix15(steer, g.speed + V_PIVOT), RAD2DEG), TURN_RADIUS);
+        fix15 pivot = multfix15(steer, PIVOT_DPS);
+        if (absfix15(pivot) > absfix15(omega)) omega = pivot;
         heading_rate += multfix15(omega - heading_rate, RATE_SMOOTH);
         g.heading += multfix15(heading_rate, dt);
         if (g.heading >  HEADING_MAX) { g.heading =  HEADING_MAX; heading_rate = 0; }
@@ -372,7 +379,15 @@ uint32_t game_update(fix15 steer, bool start, uint32_t dt_ms) {
         bool edge = g.skier_x >= int2fix15(1) || g.skier_x <= -int2fix15(1);
         g.skier_x = clampf15(g.skier_x, -int2fix15(1), int2fix15(1));
         if (edge) {                                     // brushing the fence scrubs speed
-            g.speed = multfix15(g.speed, float2fix15(0.97f));
+            g.speed = multfix15(g.speed, float2fix15(0.99f));
+            // ... and turns a board that points into the fence back down the
+            // hill, so the rider does not get stuck against it
+            bool outward = (g.skier_x > 0) == (g.heading > 0);
+            if (outward) {
+                g.heading -= multfix15(g.heading, float2fix15(0.10f));
+                g.course  -= multfix15(g.course,  float2fix15(0.10f));
+                if ((heading_rate > 0) == (g.heading > 0)) heading_rate = 0;
+            }
             if (!on_edge) ev |= GAME_EV_EDGE;
         }
         on_edge = edge;

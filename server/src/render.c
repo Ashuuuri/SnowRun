@@ -47,12 +47,15 @@
 #define HORIZON      150         // foot of the mountains across the valley
 #define GROUND_Y     446         // screen row of the rider's board
 #define CX           320
-#define HW_TOP       46.0f       // half-width of the run at the crest
-#define HW_BOT       285.0f      // half-width of the run at the rider
+#define HW_TOP       72.0f       // half-width of the run at the crest
+#define HW_BOT       440.0f      // half-width of the run at the rider
 #define Z_SCALE      5.0f        // metres per perspective step
 
 // Camera and curves
-#define CAM_FOLLOW   0.70f       // camera follows this share of the rider's offset
+// The camera follows the rider sideways but stops where the run's edge meets
+// the screen edge, so at the rider the run always fills the screen and the
+// fence is the side of the screen.
+#define CAM_LIMIT    (1.0f - (float)CX / HW_BOT)
 #define CAM_SMOOTH   0.15f       // per frame: how fast the camera catches up
 #define Z_FAR_M      60.0f       // farthest visible distance (matches game.c)
 #define BEND_PX      300.0f      // sideways shift of the run at Z_FAR_M for curve = 1
@@ -323,7 +326,9 @@ static void camera_update(void) {
     const game_view_t *g = &f.game;
     dist_m = fix2float15(g->dist);
     elev0 = terrain_at(dist_m);
-    float target = fix2float15(g->skier_x) * CAM_FOLLOW;
+    float target = fix2float15(g->skier_x);
+    if (target >  CAM_LIMIT) target =  CAM_LIMIT;
+    if (target < -CAM_LIMIT) target = -CAM_LIMIT;
     cam_x += (target - cam_x) * CAM_SMOOTH;
     curve = curve_at(dist_m);
     // far scenery scrolls against the bend and the camera's sideways move
@@ -466,23 +471,12 @@ static float crest_z[CREST_MAX];
 static short crest_y[CREST_MAX];
 static int   n_crest;
 
+// One row of the run. The run fills the whole width: no side slopes, no lip.
 static void snow_row(int y, float z) {
-    float hw = half_width(z);
-    float c = CX - cam_x * hw + bend(z);
-    int xl = (int)(c - hw), xr = (int)(c + hw);
-    int lip = (int)maxf(1.0f, hw * 0.05f);          // shaded lip where the run is cut in
-
     bool far  = z >= BANDS_MAX_Z;
     bool band = !far && (((int)floorf((z + dist_m) / STRIPE_M)) & 1);
     int run   = far ? SNOW_HAZE : (band ? SNOW_SUN2 : SNOW_SUN);
-    int left  = far ? MIX(LIGHT_PINK, BLUE, 1) : (band ? SNOW_SHADE2 : SNOW_SHADE);
-    int right = far ? SNOW_HAZE : (band ? SNOW_SUN2 : MIX(WHITE, LIGHT_PINK, 1));
-
-    hspan(y, 0, xl - lip - 1, left);
-    hspan(y, xl - lip, xl - 1, SHADOW);
-    hspan(y, xl, xr, run);
-    hspan(y, xr + 1, xr + lip, SNOW_SHADE);
-    hspan(y, xr + lip + 1, SCR_W - 1, right);
+    hspan(y, 0, SCR_W - 1, run);
 }
 
 static void draw_snow(void) {
@@ -587,13 +581,8 @@ static void draw_obj(const game_obj_t *o) {
         rect((int)sx, (int)sy, (int)maxf(1, 14 * k), (int)maxf(1, 2 * k), GROOVE);
         break;
 
-    case OBJ_POLE: {                   // marker pole on the edge of the run
-        if (!project(o->x, o->z, &sx, &sy, &k)) return;
-        int h = (int)maxf(2, 44 * k), w = (int)maxf(1, 4 * k);
-        rect((int)sx - w / 2, (int)sy - h, w, h, ORANGE);
-        rect((int)sx - w / 2, (int)sy - h, w, (int)maxf(1, h / 3), RED);
+    case OBJ_POLE:                     // edge markers: not drawn, the run fills the screen
         break;
-    }
 
     case OBJ_TREE:
         if (!project(o->x, o->z, &sx, &sy, &k)) return;
@@ -1064,7 +1053,7 @@ static void draw_overlay(uint32_t frame) {
     const game_view_t *g = &f.game;
     char line[48];
     if (g->state == GS_MENU) {
-        label_c(&F_BIG, 320, 104, "SKISIM", WHITE, INK, CARD_SHADOW, 2);
+        label_c(&F_BIG, 320, 104, "SNOW RUN", WHITE, INK, CARD_SHADOW, 2);
         card(186, 180, 268, 112, 16, CARD);
         label(&F_TEXT, 206, 192, "1  Stand level on the board", INK, -1, -1, 1);
         label(&F_TEXT, 206, 214, "2  Ride through the gates", INK, -1, -1, 1);
@@ -1072,9 +1061,9 @@ static void draw_overlay(uint32_t frame) {
         rect(206, 260, 228, 1, CARD_LINE);
         label_c(&F_SMALL, 320, 270, "or type g in the serial monitor", INK_SOFT, -1, -1, 1);
         if ((frame / 20) & 1) {
-            int w = text_w(&F_ROUND, "LEAN RIGHT TO START", 1) + 36;
+            int w = text_w(&F_ROUND, "LEAN FORWARD TO START", 1) + 36;
             card(320 - w / 2, 302, w, 34, 16, RED);
-            label_c(&F_ROUND, 320, 307, "LEAN RIGHT TO START", WHITE, -1, -1, 1);
+            label_c(&F_ROUND, 320, 307, "LEAN FORWARD TO START", WHITE, -1, -1, 1);
         }
     } else if (g->state == GS_RESULT) {
         card(170, 130, 300, 240, 18, CARD);

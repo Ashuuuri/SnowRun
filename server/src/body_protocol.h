@@ -10,7 +10,7 @@
 // (metres, as estimated by the waist IMU). Used by the body unit to decide
 // and by the server to draw the squat meter. The IMU estimate tends to read
 // low and drifts, so this is kept well under a real squat (30-40 cm).
-#define BODY_SQUAT_M 0.20f
+#define BODY_SQUAT_M 0.10f
 // External hotspots need a third free static address in wifi_local.h.
 #ifndef SKI_BODY_IP
 #if SKI_WIFI_EXTERNAL_AP
