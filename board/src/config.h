@@ -31,16 +31,17 @@
 
 // ---------------------------------------------------------------------------
 // Sensor axis mapping
-// From the tilt test on 2026-11-19 (sensor flat, chip side up): rocking the
-// board left/right rotates about the sensor's Y axis.
-//   tilt angle = atan2(ax, az), right side down = positive
-//   tilt rate  = -gy (the gyro's sign is opposite to that angle)
-// Re-run the test once the sensor is mounted under the board; if it hangs
-// upside down, az flips sign and this mapping must change.
+// Original tilt test (2026-11-19, sensor flat, chip side up): rocking the
+// board left/right rotates about the sensor's Y axis, with
+//   tilt angle = atan2(ax, az), tilt rate = -gy.
+// Mounted test (2026-12-05): the sensor is mounted on the deck chip side
+// down, i.e. turned over about its X axis. That flips az and gy, so
+//   tilt angle = atan2(ax, -az), right side down = positive
+//   tilt rate  = +gy
 // ---------------------------------------------------------------------------
 #define SKI_ACCEL_ANGLE_DEG(ax, ay, az) \
-    (atan2f((float)(ax), (float)(az)) * 57.29578f)
-#define SKI_GYRO_RATE_RAW(gx, gy, gz)   (-(int32_t)(gy))
+    (atan2f((float)(ax), -(float)(az)) * 57.29578f)
+#define SKI_GYRO_RATE_RAW(gx, gy, gz)   ((int32_t)(gy))
 
 // After an IMU read fails this many times in a row, re-initialise the sensor.
 #define SKI_IMU_MAX_ERRORS  5
