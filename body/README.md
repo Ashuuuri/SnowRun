@@ -1,13 +1,13 @@
 # Waist IMU prototype
 
-A Pico 2 W with an MPU6050 joins the SkiSim server AP at static IP `192.168.4.3`.
+A Pico 2 W with an MPU6050 joins the SnowRun server AP at static IP `192.168.4.3`.
 The default I2C wiring follows the board unit: SDA GP8, SCL GP9, 400 kHz.
 The onboard LED blinks fast while Wi-Fi is disconnected and slowly when the
 Wi-Fi link is up; it does not indicate IMU health or task completion.
 Verify the actual wiring and common ground before powering the sensor.
 
-Build `skisim_body` using the Pico SDK, then flash the resulting UF2. Flash the
-updated `skisim_server` to the server Pico. Hitting an obstacle starts a body
+Build `snowrun_body` using the Pico SDK, then flash the resulting UF2. Flash the
+updated `snowrun_server` to the server Pico. Hitting an obstacle starts a body
 task and stops the skier until the IMU detects a descent of more than
 `BODY_SQUAT_M` (10 cm, in `server/src/body_protocol.h`) followed by an
 ascent of the same. On the body console watch

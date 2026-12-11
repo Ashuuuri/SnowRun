@@ -1,7 +1,7 @@
 // Board unit settings: pins, rates, filter, and sensor axis mapping.
 // Everything tunable lives here, not inside functions.
-#ifndef SKISIM_BOARD_CONFIG_H
-#define SKISIM_BOARD_CONFIG_H
+#ifndef SNOWRUN_BOARD_CONFIG_H
+#define SNOWRUN_BOARD_CONFIG_H
 
 #include <math.h>
 #include "hardware/i2c.h"
@@ -51,4 +51,4 @@
 // 2 = 50 lines/s. 0 = off.
 #define SKI_LOG_ANGLE_EVERY 2
 
-#endif // SKISIM_BOARD_CONFIG_H
+#endif // SNOWRUN_BOARD_CONFIG_H

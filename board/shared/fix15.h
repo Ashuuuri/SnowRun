@@ -1,7 +1,7 @@
 // 15.16 fixed-point helpers, following the course convention (fix15).
 // The RP2040 has no hardware FPU, so filtering and game physics use these.
-#ifndef SKISIM_FIX15_H
-#define SKISIM_FIX15_H
+#ifndef SNOWRUN_FIX15_H
+#define SNOWRUN_FIX15_H
 
 #include <stdint.h>
 
@@ -15,4 +15,4 @@ typedef int32_t fix15;
 #define fix2int15(a)      ((int)((a) >> 15))
 #define divfix(a, b)      ((fix15)((((int64_t)(a)) << 15) / (b)))
 
-#endif // SKISIM_FIX15_H
+#endif // SNOWRUN_FIX15_H

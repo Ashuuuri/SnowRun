@@ -1,5 +1,5 @@
-#ifndef SKISIM_BODY_LINK_H
-#define SKISIM_BODY_LINK_H
+#ifndef SNOWRUN_BODY_LINK_H
+#define SNOWRUN_BODY_LINK_H
 #include <stdbool.h>
 #include <stdint.h>
 bool body_link_init(void);

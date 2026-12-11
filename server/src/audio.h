@@ -8,8 +8,8 @@
 //   miss         falling tone plus a noise burst
 //   start / end  three-note jingles
 //   ouch         a recorded voice saying "Ouch!" (ouch_sample.h)
-#ifndef SKISIM_AUDIO_H
-#define SKISIM_AUDIO_H
+#ifndef SNOWRUN_AUDIO_H
+#define SNOWRUN_AUDIO_H
 
 #include <stdint.h>
 
@@ -29,4 +29,4 @@ void audio_init_core1(void);
 void audio_play(sfx_t sfx);
 void audio_set_hiss(uint16_t level);   // 0 = silent .. 1024 = loudest
 
-#endif // SKISIM_AUDIO_H
+#endif // SNOWRUN_AUDIO_H

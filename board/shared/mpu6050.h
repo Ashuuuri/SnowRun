@@ -1,8 +1,8 @@
 // MPU6050 driver shared by the board unit and the server's wired fallback.
 // Pins and bus speed come from the caller, so each side keeps them in its
 // own config header.
-#ifndef SKISIM_MPU6050_H
-#define SKISIM_MPU6050_H
+#ifndef SNOWRUN_MPU6050_H
+#define SNOWRUN_MPU6050_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,4 +35,4 @@ bool mpu6050_init(const mpu6050_t *m);
 // the sensor lost power and restarted in sleep mode.
 bool mpu6050_read(const mpu6050_t *m, mpu6050_raw_t *out);
 
-#endif // SKISIM_MPU6050_H
+#endif // SNOWRUN_MPU6050_H

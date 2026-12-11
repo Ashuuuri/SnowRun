@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Live IMU viewer bridge for SkiSim.
+"""Live IMU viewer bridge for SnowRun.
 
 Reads a Pico's serial output and pushes it to a browser page over
 Server-Sent Events. It understands three firmwares:
-  - skisim_hw_check: raw "acc g [...] gyro dps [...]" lines (the page runs
+  - snowrun_hw_check: raw "acc g [...] gyro dps [...]" lines (the page runs
     its own filter preview)
-  - skisim_client:   "tx unit=.. seq=.. angle=.." lines, the angle it sends
-  - skisim_server:   "rx unit=.. seq=.. angle=.." lines, the angle it received
+  - snowrun_client:   "tx unit=.. seq=.. angle=.." lines, the angle it sends
+  - snowrun_server:   "rx unit=.. seq=.. angle=.." lines, the angle it received
 Run one copy next to the board and one next to the server to compare.
 
 Usage:

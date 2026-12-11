@@ -1,7 +1,7 @@
-// Shared network settings and packet format for the SkiSim client and server.
+// Shared network settings and packet format for the SnowRun client and server.
 // This is the single place where SSID, IP addresses, and ports are defined.
-#ifndef SKISIM_PROTOCOL_H
-#define SKISIM_PROTOCOL_H
+#ifndef SNOWRUN_PROTOCOL_H
+#define SNOWRUN_PROTOCOL_H
 
 #include <stdint.h>
 
@@ -32,8 +32,8 @@
     #error "wifi_local.h must define SSID, password, both IPs, netmask and gateway"
   #endif
 #else
-  #define SKI_WIFI_SSID      "skisim"
-  #define SKI_WIFI_PASSWORD  "skisim-5730"   // WPA2 needs at least 8 characters
+  #define SKI_WIFI_SSID      "snowrun"
+  #define SKI_WIFI_PASSWORD  "snowrun-5730"   // WPA2 needs at least 8 characters
 
   // Static addressing; the server runs no DHCP server.
   #define SKI_SERVER_IP      "192.168.4.1"
@@ -75,4 +75,4 @@ typedef struct __attribute__((packed)) {
 
 _Static_assert(sizeof(ski_packet_t) == 22, "ski_packet_t must be 22 bytes");
 
-#endif // SKISIM_PROTOCOL_H
+#endif // SNOWRUN_PROTOCOL_H

@@ -1,4 +1,4 @@
-// SkiSim client (board unit), Phase 1 steps 4-5.
+// SnowRun client (board unit), Phase 1 steps 4-5.
 //
 // core 1: read the MPU6050 at SKI_SAMPLE_HZ, run the complementary filter,
 //         publish the latest angle. Re-initialises the sensor after dropouts.
@@ -151,7 +151,7 @@ static void core1_main(void) {
 int main(void) {
     stdio_init_all();
     sleep_ms(1500);   // give USB serial time to enumerate so early prints are not lost
-    printf("\n[client] SkiSim client starting%s\n",
+    printf("\n[client] SnowRun client starting%s\n",
            watchdog_caused_reboot() ? " (after a watchdog reboot)" : "");
     printf("[client] IMU on I2C SDA=GP%d SCL=GP%d at %d kHz, %d Hz sampling; "
            "hold still %.0f s for gyro calibration\n", SKI_I2C_SDA_PIN,

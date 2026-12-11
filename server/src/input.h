@@ -11,8 +11,8 @@
 //   t            sound test: play the gate chime (checks the DAC wiring)
 //
 // Most serial monitors send what you typed when you press Enter.
-#ifndef SKISIM_INPUT_H
-#define SKISIM_INPUT_H
+#ifndef SNOWRUN_INPUT_H
+#define SNOWRUN_INPUT_H
 
 #include <stdbool.h>
 #include "fix15.h"
@@ -32,4 +32,4 @@ void input_init(void);
 // Read any waiting characters (never blocks) and update *st.
 void input_poll(input_state_t *st);
 
-#endif // SKISIM_INPUT_H
+#endif // SNOWRUN_INPUT_H

@@ -1,8 +1,8 @@
-// lwIP configuration shared by the SkiSim client and server.
+// lwIP configuration shared by the SnowRun client and server.
 // Based on the course WiFi/UDP demo (lwipopts_examples_common.h), trimmed to
 // what this project needs: UDP only, static IPs, no TCP/DHCP/DNS.
-#ifndef SKISIM_LWIPOPTS_H
-#define SKISIM_LWIPOPTS_H
+#ifndef SNOWRUN_LWIPOPTS_H
+#define SNOWRUN_LWIPOPTS_H
 
 // Bare-metal, no RTOS
 #define NO_SYS                      1
@@ -45,4 +45,4 @@
 #define MEMP_STATS                  0
 #define LINK_STATS                  0
 
-#endif // SKISIM_LWIPOPTS_H
+#endif // SNOWRUN_LWIPOPTS_H

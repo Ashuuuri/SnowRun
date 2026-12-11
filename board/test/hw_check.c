@@ -1,7 +1,7 @@
 // Standalone hardware check for the client board. Needs only one Pico W.
 //
 // 1. Blinks the on-board LED (proves the wireless chip and PICO_BOARD=pico_w).
-// 2. Scans for WiFi networks and reports whether "skisim" is visible.
+// 2. Scans for WiFi networks and reports whether "snowrun" is visible.
 // 3. Scans I2C0 on GP8/GP9 and on GP16/GP17 and reports where the MPU6050 is.
 // 4. If found, wakes the MPU6050 and prints accel, gyro, and two tilt angles
 //    at 10 Hz so you can see which axis changes when the board tilts.
@@ -43,7 +43,7 @@ static void blink(void) {
 }
 
 // ---------------------------------------------------------------- WiFi scan
-static bool skisim_seen = false;
+static bool snowrun_seen = false;
 
 static int scan_cb(void *env, const cyw43_ev_scan_result_t *r) {
     (void)env;
@@ -53,9 +53,9 @@ static int scan_cb(void *env, const cyw43_ev_scan_result_t *r) {
     memcpy(ssid, r->ssid, len);
     ssid[len] = '\0';
     bool ours = (strcmp(ssid, SKI_WIFI_SSID) == 0);
-    if (ours) skisim_seen = true;
+    if (ours) snowrun_seen = true;
     printf("  %-32s rssi %4d  ch %2d%s\n", len ? ssid : "(hidden)", r->rssi,
-           r->channel, ours ? "   <-- SkiSim server" : "");
+           r->channel, ours ? "   <-- SnowRun server" : "");
     return 0;
 }
 
@@ -71,7 +71,7 @@ static void wifi_scan(void) {
         sleep_ms(100);
     }
     printf("[wifi] scan done. Radio works. \"%s\" %s\n", SKI_WIFI_SSID,
-           skisim_seen ? "is visible (server AP is up)"
+           snowrun_seen ? "is visible (server AP is up)"
                        : "not seen (fine if the server is not running)");
 }
 
@@ -460,7 +460,7 @@ int main(void) {
     // with the sensor is always captured. The LED blinks while waiting.
     while (!stdio_usb_connected()) sleep_ms(100);
     sleep_ms(300);
-    printf("\n===== SkiSim client hardware check =====\n");
+    printf("\n===== SnowRun client hardware check =====\n");
 
 #if USE_WIFI_CHIP
     if (cyw43_arch_init_with_country(CYW43_COUNTRY_USA)) {

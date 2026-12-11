@@ -1,4 +1,4 @@
-// SkiSim server (host), Phase 2: the game.
+// SnowRun server (host), Phase 2: the game.
 // Run the WiFi AP, receive the board's tilt, turn it into steering, run the
 // game, play sounds, and print a summary every second.
 //
@@ -81,7 +81,7 @@ static void report_unit(uint8_t unit_id, sensor_stats_t *prev) {
 int main(void) {
     stdio_init_all();
     sleep_ms(1500);   // give USB serial time to enumerate so early prints are not lost
-    printf("\n[server] SkiSim server starting, sys clock %lu kHz\n",
+    printf("\n[server] SnowRun server starting, sys clock %lu kHz\n",
            (unsigned long)(clock_get_hz(clk_sys) / 1000));
 
     // VGA first, so the course driver gets pio0 and its DMA channels before

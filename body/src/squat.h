@@ -1,5 +1,5 @@
-#ifndef SKISIM_SQUAT_H
-#define SKISIM_SQUAT_H
+#ifndef SNOWRUN_SQUAT_H
+#define SNOWRUN_SQUAT_H
 #include <stdbool.h>
 #include "mpu6050.h"
 typedef struct {

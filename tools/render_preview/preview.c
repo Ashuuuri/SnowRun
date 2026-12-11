@@ -1,4 +1,4 @@
-// Render the SkiSim server screen on a laptop, to PNG files.
+// Render the SnowRun server screen on a laptop, to PNG files.
 //
 // Builds server/src/render.c and game.c for the host, runs the real game for
 // a few seconds with a scripted rider, and saves frames using the 16 colours

@@ -9,7 +9,7 @@ Two Raspberry Pi Pico 2 W boards (an original Pico W also works; build with
 
 ## WiFi setup
 
-By default the server Pico runs its own access point (`skisim`). That link
+By default the server Pico runs its own access point (`snowrun`). That link
 drops often, so we recommend an external hotspot (phone or travel router):
 
 1. Copy `board/shared/wifi_local.example.h` to `board/shared/wifi_local.h`.

@@ -1,7 +1,7 @@
 // Server settings: logging, DAC pins, steering, and game tuning.
 // VGA pins are fixed by the course driver (GP16-GP21); the encoder joins later.
-#ifndef SKISIM_SERVER_CONFIG_H
-#define SKISIM_SERVER_CONFIG_H
+#ifndef SNOWRUN_SERVER_CONFIG_H
+#define SNOWRUN_SERVER_CONFIG_H
 
 // Print an "rx unit=.. seq=.. angle=.." line for every Nth accepted packet,
 // for tools/imu_viewer and for comparing with the board's "tx" lines.
@@ -41,4 +41,4 @@
 #define SKI_RUN_GATES        20      // gates per run
 #define SKI_RESULT_SECONDS   6       // results screen time before the menu returns
 
-#endif // SKISIM_SERVER_CONFIG_H
+#endif // SNOWRUN_SERVER_CONFIG_H

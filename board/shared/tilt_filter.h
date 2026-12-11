@@ -3,8 +3,8 @@
 // mapping depends on how the sensor is mounted, so it lives in config.h).
 //
 //   angle = alpha * (angle + (rate - bias) * dt) + (1 - alpha) * accel_angle
-#ifndef SKISIM_TILT_FILTER_H
-#define SKISIM_TILT_FILTER_H
+#ifndef SNOWRUN_TILT_FILTER_H
+#define SNOWRUN_TILT_FILTER_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -42,4 +42,4 @@ void tilt_filter_reseed(tilt_filter_t *f);
 // hold-still calibration.
 void tilt_filter_set_bias(tilt_filter_t *f, fix15 bias);
 
-#endif // SKISIM_TILT_FILTER_H
+#endif // SNOWRUN_TILT_FILTER_H

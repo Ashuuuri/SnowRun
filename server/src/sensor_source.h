@@ -1,8 +1,8 @@
 // Sensor source interface. The game asks this for the latest sample of a
 // unit and never cares whether it arrived over UDP or from a local IMU.
 // Implementations: source_udp.c (default), source_local.c (wired fallback).
-#ifndef SKISIM_SENSOR_SOURCE_H
-#define SKISIM_SENSOR_SOURCE_H
+#ifndef SNOWRUN_SENSOR_SOURCE_H
+#define SNOWRUN_SENSOR_SOURCE_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -55,4 +55,4 @@ typedef struct {
 // Pop the oldest queued entry. Returns false when the queue is empty.
 bool sensor_source_next_log(sensor_log_entry_t *out);
 
-#endif // SKISIM_SENSOR_SOURCE_H
+#endif // SNOWRUN_SENSOR_SOURCE_H

@@ -1,6 +1,6 @@
 // UDP messages for one body exercise. Values are little-endian.
-#ifndef SKISIM_BODY_PROTOCOL_H
-#define SKISIM_BODY_PROTOCOL_H
+#ifndef SNOWRUN_BODY_PROTOCOL_H
+#define SNOWRUN_BODY_PROTOCOL_H
 #include <stdint.h>
 #include "protocol.h"
 #define BODY_MAGIC 0x59424b53u

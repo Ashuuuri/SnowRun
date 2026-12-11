@@ -6,8 +6,8 @@
 // subnet. The values below are for an iPhone hotspot (subnet 172.20.10.0/28,
 // phone at 172.20.10.1); turn on "Maximize Compatibility" so it uses 2.4 GHz.
 // Android hotspots use other subnets; check the phone's hotspot settings.
-#ifndef SKISIM_WIFI_LOCAL_H
-#define SKISIM_WIFI_LOCAL_H
+#ifndef SNOWRUN_WIFI_LOCAL_H
+#define SNOWRUN_WIFI_LOCAL_H
 
 #define SKI_WIFI_EXTERNAL_AP 1
 
@@ -20,4 +20,4 @@
 #define SKI_NETMASK        "255.255.255.240"
 #define SKI_GATEWAY_IP     "172.20.10.1"
 
-#endif // SKISIM_WIFI_LOCAL_H
+#endif // SNOWRUN_WIFI_LOCAL_H

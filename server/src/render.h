@@ -4,8 +4,8 @@
 // core 1 copies the latest snapshot and draws it. Core 1 also hosts the
 // audio interrupt (audio_init_core1). It never touches lwIP or the
 // wireless chip.
-#ifndef SKISIM_RENDER_H
-#define SKISIM_RENDER_H
+#ifndef SNOWRUN_RENDER_H
+#define SNOWRUN_RENDER_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -40,4 +40,4 @@ void render_publish(const render_frame_t *f);
 // Core 1 entry point: pass to multicore_launch_core1(). Never returns.
 void render_core1_entry(void);
 
-#endif // SKISIM_RENDER_H
+#endif // SNOWRUN_RENDER_H

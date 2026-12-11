@@ -83,7 +83,7 @@ DrawPixel is faster
 //Double-buffered!
 //Turn off second buffer to save memory on RP2040.
 // =============================
-// SkiSim: the buffer mode is the only allowed edit (PROJECT.md section 9).
+// SnowRun: the buffer mode is the only allowed edit (PROJECT.md section 9).
 // Double-buffered at 30 fps: the Pico 2 W (520 KB RAM) fits both 153.6 KB
 // buffers. A full frame takes 12-15 ms to draw, too close to the 16.7 ms of
 // 60 fps, so each frame gets two video frames (33 ms) instead.

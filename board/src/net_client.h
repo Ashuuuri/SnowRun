@@ -1,7 +1,7 @@
 // WiFi station side of the client: join the server's AP with a static IP and
 // rejoin automatically after the link drops.
-#ifndef SKISIM_NET_CLIENT_H
-#define SKISIM_NET_CLIENT_H
+#ifndef SNOWRUN_NET_CLIENT_H
+#define SNOWRUN_NET_CLIENT_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -24,4 +24,4 @@ bool net_client_send(const void *data, uint16_t len);
 // the chip did not answer.
 int net_client_rssi(void);
 
-#endif // SKISIM_NET_CLIENT_H
+#endif // SNOWRUN_NET_CLIENT_H

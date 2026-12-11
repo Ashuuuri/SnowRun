@@ -23,7 +23,7 @@ include(pico_sdk_import.cmake)
 # Generate compile_commands.json for VS Code IntelliSense
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(skisim_server C CXX ASM)
+project(snowrun_server C CXX ASM)
 
 pico_sdk_init()
 
@@ -41,7 +41,7 @@ else()
     message(FATAL_ERROR "SKI_SOURCE must be UDP or LOCAL, got '${SKI_SOURCE}'")
 endif()
 
-add_executable(skisim_server
+add_executable(snowrun_server
     src/main.c
     src/net_ap.c
     src/render.c
@@ -54,27 +54,27 @@ add_executable(skisim_server
 )
 
 # Course VGA PIO programs
-pico_generate_pio_header(skisim_server ${CMAKE_CURRENT_LIST_DIR}/lib/hsync.pio)
-pico_generate_pio_header(skisim_server ${CMAKE_CURRENT_LIST_DIR}/lib/vsync.pio)
-pico_generate_pio_header(skisim_server ${CMAKE_CURRENT_LIST_DIR}/lib/rgb.pio)
+pico_generate_pio_header(snowrun_server ${CMAKE_CURRENT_LIST_DIR}/lib/hsync.pio)
+pico_generate_pio_header(snowrun_server ${CMAKE_CURRENT_LIST_DIR}/lib/vsync.pio)
+pico_generate_pio_header(snowrun_server ${CMAKE_CURRENT_LIST_DIR}/lib/rgb.pio)
 
 # The course VGA driver's PIO timing assumes a 150 MHz system clock
 # (hsync/vsync divide by 6 for 25 MHz). 150 MHz is the RP2350 default; on a
 # Pico W (RP2040) this also raises the clock from 125 to 150 MHz.
-target_compile_definitions(skisim_server PRIVATE
+target_compile_definitions(snowrun_server PRIVATE
     SYS_CLK_KHZ=150000
     CYW43_PIO_CLOCK_DIV_INT=3   # WiFi chip bus at 150 MHz / 3 = 50 MHz PIO clock (the 125 MHz default gives 62.5): well inside spec
     PICO_STACK_SIZE=0x1000          # 4 KB per core (default 2 KB); printf with floats is stack hungry
     PICO_CORE1_STACK_SIZE=0x1000
 )
 
-target_include_directories(skisim_server PRIVATE
+target_include_directories(snowrun_server PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/src
     ${CMAKE_CURRENT_LIST_DIR}/lib   # course VGA driver and protothreads
     ${SKI_SHARED_DIR}          # also where lwIP finds lwipopts.h
 )
 
-target_link_libraries(skisim_server
+target_link_libraries(snowrun_server
     pico_stdlib
     pico_bootsel_via_double_reset
     pico_cyw43_arch_lwip_threadsafe_background
@@ -90,7 +90,7 @@ target_link_libraries(skisim_server
 )
 
 # Serial output on both USB and UART0 (GP0 TX / GP1 RX, 115200 baud)
-pico_enable_stdio_usb(skisim_server 1)
-pico_enable_stdio_uart(skisim_server 1)
+pico_enable_stdio_usb(snowrun_server 1)
+pico_enable_stdio_uart(snowrun_server 1)
 
-pico_add_extra_outputs(skisim_server)
+pico_add_extra_outputs(snowrun_server)

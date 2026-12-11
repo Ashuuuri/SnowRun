@@ -134,7 +134,7 @@ The full breadboard wiring diagram (with numbered wires and positions) is in a s
   cmake -S . -B build -G Ninja && ninja -C build
   ```
 
-  The output is `build/skisim_client.uf2` (or `build/skisim_server.uf2`).
+  The output is `build/snowrun_client.uf2` (or `build/snowrun_server.uf2`).
 - Serial output goes to both USB and UART0 (GP0 TX / GP1 RX, 115200 baud).
 - **Server system clock is 150 MHz.** The course VGA driver's PIO timing (hsync/vsync divide by 6, rgb pixel hold times) assumes 150 MHz, which is what the Pico 2 labs use. `server/CMakeLists.txt` sets `SYS_CLK_KHZ=150000` so the RP2040 boots at 150 MHz; the course files stay unchanged. The SDK supports up to 200 MHz on the RP2040 with the default wireless clock divider, but WiFi must still be confirmed on hardware at this clock (see Section 9).
 - Numerics: use the course's `fix15` fixed-point format for filtering and game physics (the RP2040 has no hardware FPU). The `atan2` that converts accelerometer readings to an angle runs once per sample and may use float.
@@ -151,7 +151,7 @@ The full breadboard wiring diagram (with numbered wires and positions) is in a s
 
    `angle = α · (angle + (gyro − bias) · dt) + (1 − α) · accel_angle`, `α ≈ 0.98`, `dt = 2 ms`
 
-   The axes depend on how the MPU6050 is mounted and live only in `board/src/config.h`. The tilt test on 2026-11-19 (sensor flat, chip up) gave `accel_angle = atan2(a_x, a_z)` and `gyro = −g_y`, with right side down positive. Repeat the test after mounting the sensor under the board: if it hangs upside down, `a_z` flips sign and the mapping changes. `tools/imu_viewer` with the `skisim_hw_check` firmware makes this test visual.
+   The axes depend on how the MPU6050 is mounted and live only in `board/src/config.h`. The tilt test on 2026-11-19 (sensor flat, chip up) gave `accel_angle = atan2(a_x, a_z)` and `gyro = −g_y`, with right side down positive. Repeat the test after mounting the sensor under the board: if it hangs upside down, `a_z` flips sign and the mapping changes. `tools/imu_viewer` with the `snowrun_hw_check` firmware makes this test visual.
 
    If an I2C read fails 5 times in a row or returns all zeros (the sensor browned out and restarted asleep), set `flags` bit1, re-initialise the sensor, and re-seed the angle while keeping the gyro bias.
 4. The main loop sends one UDP packet every **10 ms** (format in Section 6) and answers the server's pings.
@@ -182,7 +182,7 @@ The full breadboard wiring diagram (with numbered wires and positions) is in a s
 | Item | Setting |
 | --- | --- |
 | Topology | Default: the server runs a WiFi AP and the client connects to it. Recommended: both join an external hotspot (phone or travel router), see below. No campus network |
-| SSID / password | Built-in AP: `skisim` / `skisim-5730` (in `protocol.h`). External hotspot: set in the git-ignored `wifi_local.h` |
+| SSID / password | Built-in AP: `snowrun` / `snowrun-5730` (in `protocol.h`). External hotspot: set in the git-ignored `wifi_local.h` |
 | IP | Static on both ends, no DHCP. Built-in AP: server `192.168.4.1`, client `192.168.4.2`. External hotspot: set in `wifi_local.h` (iPhone example: `172.20.10.11` / `172.20.10.12`) |
 | Ports | Data `4210` (client → server); ping `4211` (both directions) |
 | Power saving | Disabled on both ends (`cyw43_wifi_pm` set to no power saving); this is the largest source of latency |
@@ -225,7 +225,7 @@ Server handling rules:
 ## 7. Folder Structure
 
 ```
-SkiSim/
+SnowRun/
 ├── PROJECT.md                 this document
 ├── tools/
 │   └── imu_viewer/            live tilt viewer: serve.py reads hw_check serial output, index.html animates it
@@ -276,7 +276,7 @@ Rules:
 | Step | Work | Acceptance |
 | --- | --- | --- |
 | 1 | Server and client skeletons: blink, USB serial output | Both LEDs blink; serial output appears |
-| 2 | Server runs AP (static IP 192.168.4.1); client connects (192.168.4.2) | Both serial outputs report a successful connection; a laptop can see the `skisim` network |
+| 2 | Server runs AP (static IP 192.168.4.1); client connects (192.168.4.2) | Both serial outputs report a successful connection; a laptop can see the `snowrun` network |
 | 3 | Client sends test packets (fixed values); server receives and prints them | Server prints increasing `seq` with no or very few gaps |
 | 4 | MPU6050 driver and filter in `board/shared`, running on the client | I2C scan finds 0x68; angle is stable at rest and follows manual tilting |
 | 5 | Client sends the real angle every 10 ms; server receives, drops stale packets, detects timeouts | Tilting the MPU6050 makes the angle on the server's serial output follow in real time |
@@ -300,7 +300,7 @@ Rules:
 - **Server RAM and frame buffers.** One 16-color 640×480 frame buffer is 153.6 KB. On the Pico W (RP2040, 264 KB) only one fits, so the course VGA driver (`vga16_graphics_v3.c`) had to run with `DOUBLE_BUFFER_NONE` and the renderer redrew only changed areas. The server now runs on a Pico 2 W (RP2350, 520 KB), so the driver uses `DOUBLE_BUFFER_30` (the buffer mode is the only edit allowed to course files): `render.c` redraws the whole screen into the back buffer every frame, which lets the camera move, the run curve, and the snow stream past. A frame takes 12-15 ms of the 33 ms available at 30 fps; the server prints `[render] ... draw avg/max` every 5 s. Static RAM is about 343 KB. To run the server on a Pico W again, switch the driver back to `DOUBLE_BUFFER_NONE` and use the older dirty-area renderer from git history (commit `e264223`).
 - **On the client, the top + rail is battery positive (about 4.5 V)**. The MPU6050 VCC must go to the Pico's 3V3 (pin 36).
 - Turn off the battery holder switch before plugging in USB to flash.
-- Before changing the system clock, confirm WiFi still works; the wireless chip's interface clock is divided down from the system clock. The server runs at 150 MHz (Section 4) and WiFi was confirmed working at that clock (the `skisim` AP is visible). If WiFi ever fails at 150 MHz, first try `CYW43_PIO_CLOCK_DIV_INT=3` as a compile definition on the server target.
+- Before changing the system clock, confirm WiFi still works; the wireless chip's interface clock is divided down from the system clock. The server runs at 150 MHz (Section 4) and WiFi was confirmed working at that clock (the `snowrun` AP is visible). If WiFi ever fails at 150 MHz, first try `CYW43_PIO_CLOCK_DIV_INT=3` as a compile definition on the server target.
 - In single-buffer mode (`DOUBLE_BUFFER_NONE`) the VGA driver's `draw_start_signal()` never returns 1, so drawing loops must pace themselves (for example with `sleep_ms`).
 - Keep the I2C wires running under the board within 50 cm. The board unit runs I2C at 400 kHz so a 14-byte read (about 0.4 ms) fits the 2 ms sample period. If long wires cause read errors, set `SKI_I2C_BAUD` to 100000 and `SKI_SAMPLE_HZ` to 250 in `board/src/config.h`.
 - Do not run the I2C wires along GP16/GP17: those pins sit next to the WiFi antenna, and with the radio on the MPU6050 bus locked up there. GP8/GP9 work.

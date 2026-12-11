@@ -14,8 +14,8 @@
 // friction, air drag and edge drag slow it down; speed carries through turns.
 // Tilting the board puts it on its toe or heel edge, which turns it smoothly
 // (faster at higher speed, like a carved turn); alternating gives S-turns.
-#ifndef SKISIM_GAME_H
-#define SKISIM_GAME_H
+#ifndef SNOWRUN_GAME_H
+#define SNOWRUN_GAME_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -92,4 +92,4 @@ void game_body_completed(void);
 // Current state, for drawing. Valid until the next game_update().
 const game_view_t *game_view(void);
 
-#endif // SKISIM_GAME_H
+#endif // SNOWRUN_GAME_H
