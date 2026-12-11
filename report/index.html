@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Run: ECE 5730 Final Project</title>
+<style>
+:root{
+  --night:#141a33; --night2:#1f2850; --ink:#1d2333; --muted:#5f6880; --line:#e4e7ef;
+  --snow:#f7f8fc; --card:#ffffff; --pink:#f26b8a; --peach:#ffb38a; --sky:#7aa7ff; --mint:#3dbf9a;
+  --todo:#fff2cc; --todo-ink:#8a6100; --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:#3a5bd9}
+img{max-width:100%;display:block}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:20px;padding:0 24px;height:56px;
+  background:rgba(20,26,51,.88);backdrop-filter:blur(8px);color:#fff}
+.bar .brand{font-weight:700;letter-spacing:.5px}
+.bar nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+.bar nav a{color:#c9d1ee;text-decoration:none;font-size:.9rem;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.bar nav a.on,.bar nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+.progress{position:fixed;top:56px;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--peach),var(--pink));z-index:21}
+.todo-toggle{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:999px;padding:5px 12px;font-size:.82rem;cursor:pointer;white-space:nowrap}
+
+/* hero */
+.hero{min-height:92vh;padding:110px 24px 60px;color:#fff;display:flex;align-items:center;
+  background:linear-gradient(180deg,#3b2a6b 0%,#a8487a 45%,#f08a6b 75%,#ffd0a0 100%)}
+.hero .in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(3rem,8vw,5.6rem);line-height:1;margin:0 0 16px;letter-spacing:-2px}
+.hero .bite{font-size:1.3rem;line-height:1.45;margin:0 0 24px;max-width:30ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-size:.9rem}
+.hero .who{opacity:.85;font-size:.95rem}
+.hero .shot{border-radius:18px;box-shadow:0 30px 60px rgba(30,10,50,.45);transform:rotate(1.5deg)}
+
+/* sections */
+section{padding:88px 24px 40px}
+.in{max-width:1120px;margin:0 auto}
+.kicker{color:var(--pink);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:.8rem}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:.2em 0 .3em;letter-spacing:-.5px}
+.lead{font-size:1.12rem;color:var(--muted);max-width:62ch;margin:0 0 28px}
+h3{margin:0 0 8px}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.card p{margin:.3em 0;color:var(--muted)}
+.step .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--peach),var(--pink));margin-bottom:12px}
+.dark{background:var(--night);color:#e8ebf7}
+.dark .lead,.dark .card p{color:#aab3d4}
+.dark .card{background:var(--night2);border-color:#2e3967}
+.dark a{color:#9fb6ff}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 18px}
+.dark details{background:var(--night2);border-color:#2e3967}
+summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none}
+summary::before{content:"+";display:inline-block;width:22px;color:var(--pink)}
+details[open] summary::before{content:"\2212"}
+details > div{padding:0 0 16px}
+pre{background:#f0f2f8;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:.86rem}
+.dark pre{background:#141a33}
+code{background:#eef0f6;padding:1px 5px;border-radius:4px;font-size:.88em}
+.dark code{background:#141a33}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.dark th,.dark td{border-color:#2e3967}
+
+/* tilt demo */
+.tilt{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.tilt input[type=range]{width:100%;accent-color:var(--pink)}
+.readout{display:flex;gap:14px;margin-top:14px}
+.readout div{flex:1;background:#f0f2f8;border-radius:12px;padding:10px 12px}
+.readout b{display:block;font-size:1.4rem}
+.readout span{font-size:.8rem;color:var(--muted)}
+
+/* system diagram */
+.sys{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
+.node{cursor:pointer}
+.node rect{transition:transform .15s, stroke-width .15s}
+.node:hover rect,.node.sel rect{stroke-width:3}
+.panel h3{color:#fff}
+.panel ul{margin:8px 0 0 18px;padding:0;color:#c7cee9}
+
+/* results */
+.bars .row{margin:14px 0}
+.bars .lab{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:6px}
+.track{height:14px;background:#e9ecf4;border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:999px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.big{font-size:2.4rem;font-weight:800;line-height:1}
+.stat p{margin-top:6px}
+
+/* timeline */
+.tl{position:relative;margin-left:10px;padding-left:28px;border-left:2px dashed #3a4680}
+.tl .item{position:relative;margin:0 0 22px}
+.tl .item::before{content:"";position:absolute;left:-37px;top:4px;width:16px;height:16px;border-radius:50%;background:#3a4680;border:3px solid var(--night)}
+.tl .item.ok::before{background:var(--mint)}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;background:#3a4680;color:#dfe4ff;margin-left:6px}
+.tag.ok{background:var(--mint);color:#08261d}
+
+/* gallery + lightbox */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.gallery figure{margin:0;cursor:zoom-in}
+.gallery img{border-radius:12px;border:1px solid var(--line)}
+.gallery figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+.lb{position:fixed;inset:0;background:rgba(10,12,25,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-height:90vh;border-radius:12px}
+
+/* todo */
+.todo{background:var(--todo);color:var(--todo-ink);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:10px 0}
+.todo::before{content:"TODO  ";font-weight:700}
+body.hide-todo .todo{display:none}
+
+.quote{font-style:italic;background:#f0f2f8;border-radius:10px;padding:10px 14px;margin:8px 0}
+footer{padding:40px 24px;text-align:center;color:var(--muted);font-size:.85rem}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s, transform .6s}
+.reveal.on{opacity:1;transform:none}
+
+@media (max-width:860px){
+  .hero .in,.tilt,.sys,.g2,.g3{grid-template-columns:1fr}
+  .bar nav{display:none}
+  .hero{min-height:auto}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">Snow Run</div>
+  <nav id="nav">
+    <a href="#intro">Intro</a><a href="#design">Design</a><a href="#build">Build</a>
+    <a href="#results">Results</a><a href="#conclusions">Conclusions</a><a href="#appendix">Appendix</a>
+  </nav>
+  <button class="todo-toggle" id="todoBtn">Hide TODOs</button>
+</div>
+<div class="progress" id="progress"></div>
+
+<!-- ============================== HERO / INTRO ============================== -->
+<header class="hero" id="top">
+  <div class="in">
+    <div>
+      <h1>Snow Run</h1>
+      <p class="bite">Lean on a rocking board to carve down the slope. Crash into a rock, and you have to really squat to get back up.</p>
+      <div class="chips">
+        <span class="chip">3 &times; Pico 2 W</span><span class="chip">WiFi, 100 packets/s</span>
+        <span class="chip">VGA 640&times;480 at 30 fps</span><span class="chip">Real-time sound</span>
+      </div>
+      <p class="who">ECE 5730 Final Project &middot; Cornell University &middot; Fall 2026<br>
+        Heling Huang (hh829) &middot; Josika Sasidevi Jagatheesan (js3987) &middot; Poyu Wu (pw527)</p>
+      <div class="todo">Rename the report folder to hh829_js3987_pw527 before zipping.</div>
+    </div>
+    <img class="shot" src="images/screen_run.png" alt="Game screen mid-run: snowboarder from behind, slalom flags, rocks, valley at sunset">
+  </div>
+</header>
+
+<section id="intro">
+  <div class="in">
+    <div class="kicker">Introduction</div>
+    <h2>A balance board becomes a game controller</h2>
+    <p class="lead">An IMU under the board measures how far you lean. A second Pico runs the game and draws it on a monitor. A third, worn at the waist, checks your recovery squats.</p>
+    <div class="grid g3">
+      <div class="card step reveal"><div class="n">1</div><h3>Lean to steer</h3><p>Tilt the board left or right; the snowboarder puts the board on its heel or toe edge and carves.</p></div>
+      <div class="card step reveal"><div class="n">2</div><h3>Ride the gates</h3><p>20 slalom gates per run. Pass between the flags for points; dodge rocks and snowmen.</p></div>
+      <div class="card step reveal"><div class="n">3</div><h3>Squat to recover</h3><p>Hit an obstacle and you go down. A real 20 cm squat, measured at your waist, gets you back up.</p></div>
+    </div>
+    <div class="todo">Why we built it, in two or three sentences, and a photo or video of someone playing.</div>
+  </div>
+</section>
+
+<!-- ============================== DESIGN ============================== -->
+<section id="design">
+  <div class="in">
+    <div class="kicker">High level design</div>
+    <h2>Try the steering</h2>
+    <p class="lead">Drag the slider to tilt the board. The game ignores tiny wobbles, and 10&deg; of lean gives a full edge.</p>
+    <div class="tilt card reveal">
+      <svg viewBox="0 0 400 240" aria-label="Balance board tilting">
+        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd7c2"/><stop offset="1" stop-color="#f7f8fc"/></linearGradient></defs>
+        <rect width="400" height="240" rx="14" fill="url(#g)"/>
+        <path d="M150 210 L200 150 L250 210 Z" fill="#c9cfe0"/>
+        <g id="plank"><rect x="60" y="140" width="280" height="16" rx="8" fill="#2b3566"/>
+          <rect x="185" y="156" width="30" height="10" rx="3" fill="#f26b8a"/>
+          <circle cx="140" cy="128" r="9" fill="#1d2333"/><circle cx="260" cy="128" r="9" fill="#1d2333"/></g>
+        <text x="200" y="232" text-anchor="middle" font-size="12" fill="#5f6880">IMU under the board</text>
+      </svg>
+      <div>
+        <label for="tiltR"><b>Board tilt</b></label>
+        <input type="range" id="tiltR" min="-12" max="12" step="0.1" value="0">
+        <div class="readout">
+          <div><b id="tVal">0.0&deg;</b><span>tilt</span></div>
+          <div><b id="sVal">0.00</b><span>steer (&minus;1 to +1)</span></div>
+          <div><b id="eVal">flat</b><span>edge</span></div>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;margin-top:12px">Dead zone &plusmn;0.5&deg;, full steer at &plusmn;10&deg; (<code>server/src/config.h</code>).</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:56px">How the pieces talk</h2>
+    <p class="lead">Click a unit to see what it does.</p>
+  </div>
+</section>
+
+<section class="dark" style="padding-top:40px">
+  <div class="in sys">
+    <svg viewBox="0 0 520 330" aria-label="System diagram" id="sysSvg">
+      <g fill="none" stroke="#5a67a8" stroke-width="2" stroke-dasharray="6 6">
+        <path d="M150 80 L240 160"/><path d="M150 250 L240 180"/><path d="M330 170 L380 170"/>
+      </g>
+      <g class="node" data-k="board"><rect x="20" y="40" width="140" height="80" rx="14" fill="#2b3566" stroke="#7aa7ff"/>
+        <text x="90" y="75" fill="#fff" text-anchor="middle" font-size="15" font-weight="700">Board unit</text>
+        <text x="90" y="97" fill="#aab3d4" text-anchor="middle" font-size="12">tilt &rarr; 100 Hz</text></g>
+      <g class="node" data-k="body"><rect x="20" y="210" width="140" height="80" rx="14" fill="#2b3566" stroke="#3dbf9a"/>
+        <text x="90" y="245" fill="#fff" text-anchor="middle" font-size="15" font-weight="700">Waist unit</text>
+        <text x="90" y="267" fill="#aab3d4" text-anchor="middle" font-size="12">squat check</text></g>
+      <g class="node" data-k="net"><rect x="235" y="130" width="100" height="80" rx="14" fill="#2b3566" stroke="#c9d1ee"/>
+        <text x="285" y="165" fill="#fff" text-anchor="middle" font-size="15" font-weight="700">Hotspot</text>
+        <text x="285" y="187" fill="#aab3d4" text-anchor="middle" font-size="12">2.4 GHz</text></g>
+      <g class="node" data-k="server"><rect x="380" y="110" width="130" height="120" rx="14" fill="#3a2a5c" stroke="#f26b8a"/>
+        <text x="445" y="155" fill="#fff" text-anchor="middle" font-size="15" font-weight="700">Server</text>
+        <text x="445" y="177" fill="#aab3d4" text-anchor="middle" font-size="12">game, VGA,</text>
+        <text x="445" y="195" fill="#aab3d4" text-anchor="middle" font-size="12">sound</text></g>
+    </svg>
+    <div class="card panel" id="panel"></div>
+  </div>
+  <div class="in" style="margin-top:28px">
+    <details><summary>Background math</summary><div>
+      <p><b>Tilt angle.</b> Complementary filter at 500 Hz, in <code>fix15</code> fixed point:</p>
+      <pre>angle = 0.98 &middot; (angle + (rate &minus; bias) &middot; dt) + 0.02 &middot; accel_angle</pre>
+      <p><b>Snowboard physics</b> (about 60 Hz), with the board tilt as the edge angle:</p>
+      <pre>turn rate = edge &middot; (v + V_pivot) / R_turn
+a = g&middot;sin(25&deg;)&middot;cos(course) &minus; friction &minus; air drag &minus; edge drag &minus; skid drag</pre>
+      <p><b>Perspective camera.</b> A point z metres ahead, x across the run:</p>
+      <pre>sy = horizon + K&middot;(h_cam &minus; elev(z)) / (z + 5)
+sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&middot;300</pre>
+      <p><b>Squat.</b> Vertical acceleration integrated to height; a squat is 20 cm down from the highest point, then 20 cm up from the lowest.</p>
+      <div class="todo">Explain the constants and how they were tuned; add a plot of a real squat.</div>
+    </div></details>
+    <details><summary>Hardware / software tradeoffs</summary><div>
+      <ul>
+        <li><b>WiFi vs. wires:</b> wireless lets the board rock freely; a wired I2C fallback is kept in the code.</li>
+        <li><b>Full redraw:</b> the Pico 2 W's 520 KB RAM fits two frame buffers, so every frame is redrawn and the camera can move.</li>
+        <li><b>16 colours:</b> soft tones come from mixing two colours in a 2&times;2 pattern at no extra cost.</li>
+        <li><b>Fixed vs. float:</b> filter and physics in <code>fix15</code>; renderer in float (hardware FPU).</li>
+      </ul>
+    </div></details>
+    <details><summary>Idea, patents and trademarks</summary><div>
+      <div class="todo">Where the idea came from; related patents (balance-board controllers, IMU motion games) and trademarks.</div>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============================== BUILD ============================== -->
+<section id="build">
+  <div class="in">
+    <div class="kicker">Program and hardware design</div>
+    <h2>What's on screen</h2>
+    <p class="lead">Everything is drawn by the Pico 2 W in 16 colours. Click to enlarge.</p>
+    <div class="gallery">
+      <figure><img src="images/screen_menu.png" alt="Menu screen"><figcaption>Menu: lean forward to start</figcaption></figure>
+      <figure><img src="images/screen_run.png" alt="Mid-run"><figcaption>Moving camera, curving run, crest and valley</figcaption></figure>
+      <figure><img src="images/screen_crash.png" alt="Crash"><figcaption>Crash into a rock</figcaption></figure>
+      <figure><img src="images/screen_squat.png" alt="Squat meter"><figcaption>Live squat meter from the waist unit</figcaption></figure>
+      <figure><img src="images/screen_results.png" alt="Results"><figcaption>Results card</figcaption></figure>
+    </div>
+    <div class="todo">Screenshots come from our laptop render preview (same drawing code). Replace with photos of the real monitor.</div>
+
+    <div class="grid g2" style="margin-top:32px">
+      <details><summary>Board and waist units</summary><div>
+        <p>Core 1 reads the MPU6050 (I2C, 400 kHz) at 500 Hz and filters; core 0 sends a 22-byte UDP packet every 10 ms and reboots itself if the WiFi chip stalls, keeping its gyro calibration. The waist unit waits for a squat task, then reports completion until the server acknowledges it, and streams its height 20 times a second.</p>
+        <table><tr><th>Packet field</th><th>Meaning</th></tr>
+          <tr><td>magic, version, unit</td><td>0x5A4B, 1, board = 1</td></tr>
+          <tr><td>seq, t_us</td><td>loss counting, timing</td></tr>
+          <tr><td>angle, rate</td><td>fix15 degrees, deg/s</td></tr>
+          <tr><td>flags</td><td>calibrated, IMU error</td></tr></table>
+      </div></details>
+      <details><summary>Server: game, video, sound</summary><div>
+        <p>Core 0 runs WiFi and the game at about 60 Hz. Core 1 draws each frame into the back buffer (sky, mountains, snow row by row, objects far to near, rider, snowfall, HUD) and hosts a 25 kHz audio interrupt that synthesises sound effects and speed-dependent snow hiss through the MCP4822 DAC.</p>
+      </div></details>
+      <details><summary>Hardware</summary><div>
+        <table><tr><th>Part</th><th>Where</th></tr>
+          <tr><td>Pico 2 W &times;3</td><td>server, board, waist</td></tr>
+          <tr><td>MPU6050 &times;2</td><td>board, waist (GP8/GP9)</td></tr>
+          <tr><td>VGA resistor DAC</td><td>server, GP16&ndash;21</td></tr>
+          <tr><td>MCP4822 + speaker</td><td>server, SPI1</td></tr>
+          <tr><td>Rocking balance board</td><td>player</td></tr></table>
+        <div class="todo">Photos of the mounted board unit and waist unit; how each is powered.</div>
+      </div></details>
+      <details><summary>Use of AI</summary><div>
+        <div class="todo">Required. Which tools (for example Claude Code), for which parts, how output was checked (hardware tests, unit tests, review), what we changed or rejected, and what each of us can explain on our own.</div>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="in">
+    <div class="kicker">What was tricky</div>
+    <h2>Chasing the WiFi drops</h2>
+    <p class="lead">The board kept losing its link. We ruled things out one at a time.</p>
+    <div class="tl">
+      <div class="item"><b>Slower WiFi chip clock</b><span class="tag">no change</span></div>
+      <div class="item"><b>VGA and second core off</b><span class="tag">no change</span></div>
+      <div class="item"><b>Distance, power supply, channel</b><span class="tag">no change</span></div>
+      <div class="item"><b>No password, older firmware</b><span class="tag">no change</span></div>
+      <div class="item"><b>Pico W &rarr; Pico 2 W</b><span class="tag">no change</span></div>
+      <div class="item ok"><b>Phone hotspot instead of the Pico as access point</b><span class="tag ok">fixed</span></div>
+    </div>
+    <details><summary>Other things that did not work</summary><div>
+      <ul>
+        <li>A 40 cm squat threshold missed real squats (the waist moves only 30&ndash;40 cm and the estimate reads low); now 20 cm.</li>
+        <li>The squat estimate once drifted to &minus;240 m and never finished; fixed with a velocity leak, clamps and a timeout.</li>
+        <li>Single-buffered drawing flickered; full double buffering fixed it.</li>
+      </ul>
+      <div class="todo">Each member adds the parts they found hardest.</div>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section id="results">
+  <div class="in">
+    <div class="kicker">Results</div>
+    <h2>Numbers</h2>
+    <div class="grid g3">
+      <div class="card stat reveal"><div class="big">100</div><p>packets per second from the board (500 Hz sampling)</p></div>
+      <div class="card stat reveal"><div class="big">30 fps</div><p>double-buffered video, no flicker or tearing</p></div>
+      <div class="card stat reveal"><div class="big">0</div><p>WiFi-chip errors in 3 min on the phone hotspot</p></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card bars reveal">
+        <h3>WiFi: seconds with data, out of 180</h3>
+        <div class="row"><div class="lab"><span>Pico as access point</span><b>142</b></div><div class="track"><div class="fill" data-w="78.9" style="background:var(--pink)"></div></div></div>
+        <div class="row"><div class="lab"><span>Phone hotspot</span><b>180</b></div><div class="track"><div class="fill" data-w="100" style="background:var(--mint)"></div></div></div>
+      </div>
+      <div class="card bars reveal">
+        <h3>Frame draw time vs. 33 ms budget</h3>
+        <div class="row"><div class="lab"><span>Typical</span><b>17 ms</b></div><div class="track"><div class="fill" data-w="51" style="background:var(--sky)"></div></div></div>
+        <div class="row"><div class="lab"><span>Worst seen</span><b>27 ms</b></div><div class="track"><div class="fill" data-w="82" style="background:var(--peach)"></div></div></div>
+      </div>
+    </div>
+
+    <details><summary>Accuracy, safety, usability</summary><div>
+      <div class="todo">Latency distribution and packet loss over a long run; tilt angle vs. a reference; squat detection rate and false triggers; safety measures (non-slip mat, spotter, low voltage only); feedback from people who tried it.</div>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============================== CONCLUSIONS ============================== -->
+<section id="conclusions" style="padding-top:40px">
+  <div class="in">
+    <div class="kicker">Conclusions</div>
+    <h2>What we'd do next</h2>
+    <div class="grid g3">
+      <div class="card reveal"><h3>Thigh IMU</h3><p>Measure the thigh's angle instead of integrating height: no drift.</p></div>
+      <div class="card reveal"><h3>Travel router</h3><p>A small router instead of a phone hotspot for demos.</p></div>
+      <div class="card reveal"><h3>Batteries</h3><p>Battery packs on the board and waist units.</p></div>
+    </div>
+    <div class="todo">Did the results meet expectations? Edit the ideas above.</div>
+    <details><summary>Standards and intellectual property</summary><div>
+      <p>IEEE 802.11 WiFi (the Pico 2 W radio module is FCC certified), VGA 640&times;480 timing, UDP/IP via lwIP.</p>
+      <div class="todo">Reused code and licences (course VGA driver and fonts, Pico SDK, lwIP, CYW43 driver), public-domain code, patent opportunities.</div>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section id="appendix" class="dark">
+  <div class="in">
+    <div class="kicker">Appendices</div>
+    <h2>Details</h2>
+    <details open><summary>Appendix A: permissions</summary><div>
+      <h3>Project on the course page</h3>
+      <p class="quote">"The group approves this report for inclusion on the course website."</p>
+      <h3>Project on the course YouTube channel</h3>
+      <p class="quote">"The group approves the video for inclusion on the course youtube channel."</p>
+    </div></details>
+    <details><summary>Appendix B: code</summary><div>
+      <p>Source: <a href="https://github.com/Ashuuuri/SnowRun">github.com/Ashuuuri/SnowRun</a>. <code>board/</code> board unit, <code>body/</code> waist unit, <code>server/</code> game, video, sound, <code>tools/</code> IMU viewer and render preview.</p>
+      <div class="todo">Copy the key commented source files into a code folder here, or include listings.</div>
+    </div></details>
+    <details><summary>Appendix C: schematics</summary><div>
+      <div class="todo">Server (VGA DAC, MCP4822, speaker) and board/waist units (MPU6050, power). Export as PNG into images.</div>
+    </div></details>
+    <details><summary>Appendix D: who did what</summary><div>
+      <table><tr><th>Member</th><th>Tasks</th></tr>
+        <tr><td>Heling Huang</td><td>Project objective; WiFi communication between the three Picos; VGA graphics; sound</td></tr>
+        <tr><td>Josika Sasidevi Jagatheesan</td><td>System architecture; hardware; balance-board steering; snowboard physics</td></tr>
+        <tr><td>Poyu Wu</td><td>Inspiration and motivation; waist IMU and height estimation; obstacle collision and squat recovery</td></tr></table>
+    </div></details>
+    <details><summary>Appendix E: references</summary><div>
+      <ul>
+        <li>V. Hunter Adams, ECE 4760/5730 course materials, VGA driver and fonts</li>
+        <li>Raspberry Pi Ltd, Pico 2 W and RP2350 datasheets, Pico C/C++ SDK</li>
+        <li>InvenSense, MPU-6050 product specification and register map</li>
+        <li>Microchip, MCP4822 datasheet; lwIP TCP/IP stack</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<footer>Snow Run &middot; ECE 5730 &middot; Cornell University</footer>
+
+<div class="lb" id="lb"><img alt=""></div>
+
+<script>
+(function(){
+  // TODO toggle
+  var btn=document.getElementById('todoBtn');
+  btn.onclick=function(){document.body.classList.toggle('hide-todo');
+    btn.textContent=document.body.classList.contains('hide-todo')?'Show TODOs':'Hide TODOs';};
+
+  // reading progress and active nav link
+  var prog=document.getElementById('progress'), links=[].slice.call(document.querySelectorAll('#nav a'));
+  function onScroll(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    prog.style.width=(max>0?100*h.scrollTop/max:0)+'%';
+    var cur=null; links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));
+      if(s && s.getBoundingClientRect().top<120) cur=a;});
+    links.forEach(function(a){a.classList.toggle('on',a===cur);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // reveal on scroll, and grow the result bars
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting) return; e.target.classList.add('on');
+    [].forEach.call(e.target.querySelectorAll('.fill'),function(f){f.style.width=f.dataset.w+'%';});
+    io.unobserve(e.target);});},{threshold:.2}):null;
+  [].forEach.call(document.querySelectorAll('.reveal'),function(el){
+    if(io) io.observe(el); else {el.classList.add('on');
+      [].forEach.call(el.querySelectorAll('.fill'),function(f){f.style.width=f.dataset.w+'%';});}});
+
+  // tilt demo: same mapping as the server (dead zone 0.5 deg, full steer at 10 deg)
+  var r=document.getElementById('tiltR'), plank=document.getElementById('plank');
+  function tilt(){
+    var t=parseFloat(r.value), a=Math.abs(t), s=0;
+    if(a>0.5) s=Math.min(1,(a-0.5)/(10-0.5))*Math.sign(t);
+    plank.setAttribute('transform','rotate('+t+' 200 148)');
+    document.getElementById('tVal').textContent=(t>0?'+':'')+t.toFixed(1)+'°';
+    document.getElementById('sVal').textContent=(s>0?'+':'')+s.toFixed(2);
+    document.getElementById('eVal').textContent=s>0.15?'toe':(s<-0.15?'heel':'flat');
+  }
+  r.addEventListener('input',tilt); tilt();
+
+  // system diagram panel
+  var info={
+    board:['Board unit','Pico 2 W + MPU6050 under the balance board',['Samples the IMU at 500 Hz','Complementary filter in fixed point','Sends 22-byte UDP packets 100 times a second','Reboots itself if its WiFi chip stalls']],
+    body:['Waist unit','Pico 2 W + MPU6050 worn at the waist',['Gets a squat task after each crash','Tracks height: 20 cm down, then 20 cm up','Streams its height 20 times a second for the on-screen meter','Retries until the server acknowledges']],
+    net:['Phone hotspot','Shared 2.4 GHz network',['All three boards join with static IPs','Settings live in a git-ignored wifi_local.h','Much more stable than the Pico as access point']],
+    server:['Server','Pico 2 W driving VGA and audio',['Core 0: WiFi and game physics at 60 Hz','Core 1: full-frame renderer, 30 fps','25 kHz audio synthesis through an MCP4822 DAC','Asks the waist unit for a squat after a crash']]
+  };
+  var panel=document.getElementById('panel'), nodes=[].slice.call(document.querySelectorAll('.node'));
+  function show(k){var d=info[k];
+    panel.innerHTML='<div class="kicker">'+d[1]+'</div><h3>'+d[0]+'</h3><ul>'+d[2].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
+    nodes.forEach(function(n){n.classList.toggle('sel',n.dataset.k===k);});}
+  nodes.forEach(function(n){n.addEventListener('click',function(){show(n.dataset.k);});});
+  show('board');
+
+  // lightbox
+  var lb=document.getElementById('lb'), lbImg=lb.querySelector('img');
+  [].forEach.call(document.querySelectorAll('.gallery figure'),function(f){
+    f.addEventListener('click',function(){var i=f.querySelector('img');lbImg.src=i.src;lbImg.alt=i.alt;lb.classList.add('on');});});
+  lb.addEventListener('click',function(){lb.classList.remove('on');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') lb.classList.remove('on');});
+})();
+</script>
+</body>
+</html>
