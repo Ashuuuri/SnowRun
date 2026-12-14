@@ -167,7 +167,14 @@ footer{padding:40px 24px;text-align:center;color:var(--muted);font-size:.85rem}
     <div class="grid g3">
       <div class="card step reveal"><div class="n">1</div><h3>Lean to steer</h3><p>Tilt the board left or right; the snowboarder puts the board on its heel or toe edge and carves.</p></div>
       <div class="card step reveal"><div class="n">2</div><h3>Ride the gates</h3><p>20 slalom gates per run. Pass between the flags for points; dodge rocks and snowmen.</p></div>
-      <div class="card step reveal"><div class="n">3</div><h3>Squat to recover</h3><p>Hit an obstacle and you go down. A real 20 cm squat, measured at your waist, gets you back up.</p></div>
+      <div class="card step reveal"><div class="n">3</div><h3>Squat to recover</h3><p>Hit an obstacle and you go down. A real 10 cm squat, measured at your waist, gets you back up.</p></div>
+    </div>
+    <h3 style="margin-top:40px">The build</h3>
+    <p style="color:var(--muted);font-size:.9rem">Click a photo to enlarge.</p>
+    <div class="gallery">
+      <figure><img src="images/hw_rig.jpg" alt="Waist belt with breadboard and power bank, server breadboard with VGA adapter, and rocker balance board with the board unit and power bank mounted underneath"><figcaption>The whole rig: waist belt, server, and the rocker board with the board unit underneath</figcaption></figure>
+      <figure><img src="images/hw_server.jpg" alt="Server breadboard: Pico 2 W, VGA adapter board, MCP4822 DAC chip and audio jack"><figcaption>Server: Pico 2 W, VGA adapter, MCP4822 DAC and audio jack</figcaption></figure>
+      <figure><img src="images/hw_board.jpg" alt="Board unit breadboard: Pico 2 W wired to an MPU6050 breakout"><figcaption>Board unit: Pico 2 W and MPU6050 on I2C, mounted under the board</figcaption></figure>
     </div>
     <div class="todo">Why we built it, in two or three sentences, and a photo or video of someone playing.</div>
   </div>
@@ -231,14 +238,27 @@ footer{padding:40px 24px;text-align:center;color:var(--muted);font-size:.85rem}
   <div class="in" style="margin-top:28px">
     <details><summary>Background math</summary><div>
       <p><b>Tilt angle.</b> Complementary filter at 500 Hz, in <code>fix15</code> fixed point:</p>
-      <pre>angle = 0.98 &middot; (angle + (rate &minus; bias) &middot; dt) + 0.02 &middot; accel_angle</pre>
+      <pre>accel_angle = atan2(a_x, a_z) &middot; 180 / &pi;
+angle       = 0.98 &middot; (angle + (rate &minus; bias) &middot; dt) + 0.02 &middot; accel_angle     (dt = 2 ms)</pre>
+      <p>The gyro is fast but drifts; the accelerometer is steady but noisy. The filter trusts the gyro for quick changes and the accelerometer for the long-term level. The gyro bias is measured at startup and kept across a WiFi-stall reboot. Which axes are used depends on how the IMU is mounted (<code>board/src/config.h</code>).</p>
       <p><b>Snowboard physics</b> (about 60 Hz), with the board tilt as the edge angle:</p>
       <pre>turn rate = edge &middot; (v + V_pivot) / R_turn
 a = g&middot;sin(25&deg;)&middot;cos(course) &minus; friction &minus; air drag &minus; edge drag &minus; skid drag</pre>
       <p><b>Perspective camera.</b> A point z metres ahead, x across the run:</p>
       <pre>sy = horizon + K&middot;(h_cam &minus; elev(z)) / (z + 5)
 sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&middot;300</pre>
-      <p><b>Squat.</b> Vertical acceleration integrated to height; a squat is 20 cm down from the highest point, then 20 cm up from the lowest.</p>
+      <p><b>Squat</b> (waist unit, 100 Hz; <code>body/src/squat.c</code>). Five steps turn raw IMU readings into a height change:</p>
+      <ol>
+        <li><b>Read.</b> Accelerometer in g, gyro in rad/s. Samples above 3 g are skipped as bumps.</li>
+        <li><b>Find "up".</b> The gyro rotates an estimate of the gravity direction; when the acceleration magnitude is between 0.9 and 1.1 g, the accelerometer gently pulls it back.</li>
+        <li><b>Learn offsets.</b> After 0.5 s of stillness the gyro and accelerometer offsets are updated.</li>
+        <li><b>Vertical acceleration.</b> Project the acceleration onto "up" and subtract 1 g.</li>
+        <li><b>Height.</b> Integrate twice. Velocity leaks toward zero (1.5 s time constant) and both velocity and height are clamped, so drift cannot grow.</li>
+      </ol>
+      <pre>a_up = (a &middot; up &minus; 1 g &minus; bias) &middot; 9.81 m/s&sup2;
+v    = (v + a_up&middot;dt) &middot; e^(&minus;dt / 1.5 s)
+h    = h + v&middot;dt</pre>
+      <p>A squat is 10 cm down from the highest point, then 10 cm back up from the lowest. If the player does not come back up within 6 s, the check starts over. The waist unit reports its height 20 times a second for the on-screen meter.</p>
       <div class="todo">Explain the constants and how they were tuned; add a plot of a real squat.</div>
     </div></details>
     <details><summary>Hardware / software tradeoffs</summary><div>
@@ -289,7 +309,7 @@ sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&mid
           <tr><td>VGA resistor DAC</td><td>server, GP16&ndash;21</td></tr>
           <tr><td>MCP4822 + speaker</td><td>server, SPI1</td></tr>
           <tr><td>Rocking balance board</td><td>player</td></tr></table>
-        <div class="todo">Photos of the mounted board unit and waist unit; how each is powered.</div>
+        <p><b>Power.</b> The board unit and the waist unit each run from a USB power bank: the board unit's sits next to it under the rocker board, and the waist unit's is strapped to the belt. The server is powered over USB. Photos are in the Introduction.</p>
       </div></details>
       <details><summary>Use of AI</summary><div>
         <div class="todo">Required. Which tools (for example Claude Code), for which parts, how output was checked (hardware tests, unit tests, review), what we changed or rejected, and what each of us can explain on our own.</div>
@@ -313,7 +333,7 @@ sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&mid
     </div>
     <details><summary>Other things that did not work</summary><div>
       <ul>
-        <li>A 40 cm squat threshold missed real squats (the waist moves only 30&ndash;40 cm and the estimate reads low); now 20 cm.</li>
+        <li>A 40 cm squat threshold missed real squats (the waist moves only 30&ndash;40 cm and the estimate reads low). We lowered it to 20 cm, then to 10 cm so every real squat counts.</li>
         <li>The squat estimate once drifted to &minus;240 m and never finished; fixed with a velocity leak, clamps and a timeout.</li>
         <li>Single-buffered drawing flickered; full double buffering fixed it.</li>
       </ul>
@@ -341,8 +361,10 @@ sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&mid
       </div>
       <div class="card bars reveal">
         <h3>Frame draw time vs. 33 ms budget</h3>
-        <div class="row"><div class="lab"><span>Typical</span><b>17 ms</b></div><div class="track"><div class="fill" data-w="51" style="background:var(--sky)"></div></div></div>
-        <div class="row"><div class="lab"><span>Worst seen</span><b>27 ms</b></div><div class="track"><div class="fill" data-w="82" style="background:var(--peach)"></div></div></div>
+        <div class="row"><div class="lab"><span>Average</span><b>30 ms</b></div><div class="track"><div class="fill" data-w="90" style="background:var(--sky)"></div></div></div>
+        <div class="row"><div class="lab"><span>Worst seen</span><b>42 ms</b></div><div class="track"><div class="fill" data-w="100" style="background:var(--peach)"></div></div></div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:8px">Measured on the menu screen on Dec 7 (150 frames in 5 s). A slow frame is shown one refresh later; double buffering means it never tears.</p>
+        <div class="todo">Measure again during a full run.</div>
       </div>
     </div>
 
@@ -360,7 +382,7 @@ sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&mid
     <div class="grid g3">
       <div class="card reveal"><h3>Thigh IMU</h3><p>Measure the thigh's angle instead of integrating height: no drift.</p></div>
       <div class="card reveal"><h3>Travel router</h3><p>A small router instead of a phone hotspot for demos.</p></div>
-      <div class="card reveal"><h3>Batteries</h3><p>Battery packs on the board and waist units.</p></div>
+      <div class="card reveal"><h3>Soldered units</h3><p>Move the board and waist units from breadboards to soldered boards so wires can't shake loose.</p></div>
     </div>
     <div class="todo">Did the results meet expectations? Edit the ideas above.</div>
     <details><summary>Standards and intellectual property</summary><div>
@@ -451,7 +473,7 @@ sx = 320 + (x &minus; cam_x)&middot;halfwidth(z) + curve&middot;(z/60)&sup2;&mid
   // system diagram panel
   var info={
     board:['Board unit','Pico 2 W + MPU6050 under the balance board',['Samples the IMU at 500 Hz','Complementary filter in fixed point','Sends 22-byte UDP packets 100 times a second','Reboots itself if its WiFi chip stalls']],
-    body:['Waist unit','Pico 2 W + MPU6050 worn at the waist',['Gets a squat task after each crash','Tracks height: 20 cm down, then 20 cm up','Streams its height 20 times a second for the on-screen meter','Retries until the server acknowledges']],
+    body:['Waist unit','Pico 2 W + MPU6050 worn at the waist',['Gets a squat task after each crash','Tracks height: 10 cm down, then 10 cm up','Streams its height 20 times a second for the on-screen meter','Retries until the server acknowledges']],
     net:['Phone hotspot','Shared 2.4 GHz network',['All three boards join with static IPs','Settings live in a git-ignored wifi_local.h','Much more stable than the Pico as access point']],
     server:['Server','Pico 2 W driving VGA and audio',['Core 0: WiFi and game physics at 60 Hz','Core 1: full-frame renderer, 30 fps','25 kHz audio synthesis through an MCP4822 DAC','Asks the waist unit for a squat after a crash']]
   };
